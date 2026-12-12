@@ -133,7 +133,9 @@ def find_jumps(points, thr=0.35):
 
 
 def save_json(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    folder = os.path.dirname(path)
+    if folder:                      # a bare file name like 'quotes.json' has no folder to create
+        os.makedirs(folder, exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(obj, fh, separators=(",", ":"), ensure_ascii=False)
 
