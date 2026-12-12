@@ -1,0 +1,30 @@
+name: live-quotes
+# Fetches delayed index, gold, silver, currency and US-market quotes every 15 minutes on weekdays (08:30 to 02:30 Indian time)
+# and saves them as quotes.json on a small branch called 'quotes'. GitHub often starts scheduled jobs a few minutes late.
+on:
+  schedule:
+    - cron: '*/15 3-20 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: quotes
+  cancel-in-progress: true
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Get the previous quotes (kept if a source fails)
+        run: |
+          git fetch -q origin quotes || true
+          git show origin/quotes:quotes.json > prev_quotes.json 2>/dev/null || echo '{}' > prev_quotes.json
+      - run: python scripts/quotes.py --prev prev_quotes.json --out quotes.json
+      - run: bash scripts/publish_quotes.sh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
