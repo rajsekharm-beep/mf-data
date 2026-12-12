@@ -35,34 +35,65 @@ def http_get(url, tries=4, timeout=60, **kw):
     raise last
 
 
+ISIN_RE = re.compile(r"^IN[A-Z0-9]{10}$")
+NUM_RE = re.compile(r"^-?\d+(\.\d+)?$")
+DATE_FORMATS = ("%d-%b-%Y", "%d-%b-%y", "%d-%m-%Y", "%d/%m/%Y", "%Y-%m-%d", "%d %b %Y", "%d-%B-%Y")
+
+
+def parse_date(s):
+    s = (s or "").strip()
+    for cand in (s, s.split(" ")[0] if s else s):
+        for f in DATE_FORMATS:
+            try:
+                return dt.datetime.strptime(cand, f).date()
+            except ValueError:
+                continue
+    return None
+
+
+def parse_row(parts):
+    """One data row, whatever the column order: finds the date, the ISINs, the name and the NAV by what they look like."""
+    f = [x.strip() for x in parts]
+    code, rest = int(f[0]), f[1:]
+    day = None
+    for i in range(len(rest) - 1, -1, -1):
+        day = parse_date(rest[i])
+        if day:
+            break
+    isins = [x for x in rest if ISIN_RE.match(x)]
+    names = [(len(x), i) for i, x in enumerate(rest)
+             if x and x != "-" and not ISIN_RE.match(x) and not NUM_RE.match(x) and parse_date(x) is None]
+    if not names:
+        return None
+    _, ni = max(names)
+    nav = None
+    for x in rest[ni + 1:]:
+        if ISIN_RE.match(x) or x == "-":
+            continue
+        nav = float(x) if NUM_RE.match(x) else None
+        break
+    return {"code": code, "isin": isins[0] if isins else "", "name": rest[ni], "nav": nav, "date": day}
+
+
 def parse_navall(text):
     """Parse AMFI's NAVAll.txt into a list of dicts.
 
     Layout: a header line, then blocks of
         <category line, e.g. 'Open Ended Schemes(Equity Scheme - Large Cap Fund)'>
         <fund house name>
-        <rows: code;ISIN payout/growth;ISIN reinvestment;name;NAV;date>
+        <data rows separated by ';' (the column order is detected from the row itself)>
     """
     rows, cat, house = [], "", ""
     for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("Scheme Code"):
+        line = raw.strip().lstrip("\ufeff")
+        if not line or line.lower().startswith("scheme code"):
             continue
         p = line.split(";")
-        if len(p) >= 6 and p[0].strip().isdigit():
-            isin = (p[1] or "").strip()
-            if isin in ("", "-"):
-                isin = (p[2] or "").strip()
-            try:
-                nav = float(p[4])
-            except ValueError:
-                nav = None
-            try:
-                day = dt.datetime.strptime(p[5].strip(), "%d-%b-%Y").date()
-            except ValueError:
-                day = None
-            rows.append({"code": int(p[0]), "isin": "" if isin == "-" else isin, "name": p[3].strip(),
-                         "nav": nav, "date": day, "category": cat, "house": house})
+        if len(p) >= 5 and p[0].strip().isdigit():
+            r = parse_row(p)
+            if r:
+                r["category"], r["house"] = cat, house
+                rows.append(r)
         elif re.match(r"^(Open|Close|Interval)[^(]*\(", line):
             cat = re.sub(r"^[^(]*\(|\)\s*$", "", line)
         else:

@@ -42,6 +42,11 @@ if r:
     rows = parse_navall(r.text)
     sc = [x for x in rows if in_scope(x["name"])]
     dates = sorted({x["date"] for x in rows if x["date"]})
+    raw = [l for l in r.text.splitlines() if l.strip()]
+    line("\n```\nRAW SAMPLE (first 4 lines, then 3 data lines)\n" + "\n".join(l[:200] for l in raw[:4]) + "\n"
+         + "\n".join(l[:200] for l in raw if l.split(";")[0].strip().isdigit())[:700].split("\n")[0] + "\n```\n")
+    line("```\nPARSED SAMPLE: " + str(rows[:2]) + "\nrows with a date: %d, with a NAV: %d, names containing IDCW/dividend: %d\n```\n" % (
+        sum(1 for x in rows if x["date"]), sum(1 for x in rows if x["nav"]), sum(1 for x in rows if not in_scope(x["name"]))))
     line(f"| NAVAll parse | OK | - | {len(rows)} rows, {len(sc)} in scope, latest NAV date {dates[-1] if dates else '?'}, "
          f"{len({x['house'] for x in rows})} fund houses, {len({x['category'] for x in rows})} categories |")
 probe("MFapi scheme list", MFAPI, expect=lambda r: f"{len(r.json())} schemes")
@@ -63,6 +68,14 @@ r = probe("AMFI average AUM page", "https://www.amfiindia.com/aum-data/average-a
 if r:
     links = sorted(set(re.findall(r'href=["\']([^"\']+\.(?:xlsx?|csv|zip))["\']', r.text, re.I)))[:15]
     line(f"\nSpreadsheet links found on the page: {links or 'none (the page is probably built by scripts)'}\n")
+    found = set(re.findall(r"""["'](https?://[^"'\s]*(?:aum|AUM|Aum)[^"'\s]*|/[A-Za-z0-9_/\-\.]*(?:aum|AUM|Aum)[A-Za-z0-9_/\-\.\?=&]*)["']""", r.text))
+    for src in re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', r.text)[:12]:
+        try:
+            js = requests.get(src if src.startswith("http") else "https://www.amfiindia.com" + src, headers=UA, timeout=40).text
+            found |= set(re.findall(r"""["'](https?://[^"'\s]*(?:aum|AUM|Aum)[^"'\s]*|/[A-Za-z0-9_/\-\.]*(?:aum|AUM|Aum)[A-Za-z0-9_/\-\.\?=&]*)["']""", js))
+        except Exception:  # noqa: BLE001
+            pass
+    line("Possible AUM data addresses found in the page and its scripts: " + (", ".join(sorted(found)[:25]) or "none") + "\n")
 
 line("\n## Quotes for the top tiles\n")
 line(HEAD)
@@ -82,7 +95,7 @@ for nm, url in (("HDFC", "https://www.hdfcfund.com"), ("ICICI Prudential", "http
                 ("Nippon India", "https://mf.nipponindiaim.com"), ("Aditya Birla Sun Life", "https://mutualfund.adityabirlacapital.com"),
                 ("UTI", "https://www.utimf.com"), ("Tata", "https://www.tatamutualfund.com"), ("Mirae Asset", "https://www.miraeassetmf.co.in"),
                 ("DSP", "https://www.dspim.com"), ("Franklin Templeton", "https://www.franklintempletonindia.com")):
-    probe(nm, url, expect=lambda r: f"{len(re.findall('portfolio', r.text, re.I))} mentions of 'portfolio'")
+    probe(nm, url, expect=lambda r: f"{len(re.findall('portfolio', r.text, re.I))} mentions of 'portfolio'; links: " + ", ".join(sorted(set(re.findall(r'href=["\']([^"\']*(?:portfolio|disclosure)[^"\']*)["\']', r.text, re.I)))[:4]))
 line("\nSend this report back to Claude: it decides which of the AUM, quote and holdings jobs can be built next.")
 with open("probe_report.md", "w", encoding="utf-8") as fh:
     fh.write("\n".join(OUT))

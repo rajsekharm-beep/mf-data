@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MF Terminal India</title>
+<style>
+:root{--bg:#07090c;--p:#11151a;--b:#232a33;--a:#ffb000;--t:#d8dde2;--m:#7a8590;--g:#35d07f;--r:#ff5d5d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:13px/1.45 "IBM Plex Mono",ui-monospace,Consolas,monospace}
+input,select,button{font:inherit;color:var(--t)}
+input,select{background:#000;border:1px solid var(--b);padding:5px 8px;border-radius:2px}
+input[type=checkbox]{padding:0;width:14px;height:14px;margin:0 4px 0 0;vertical-align:-2px;accent-color:#ffb000}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+button{background:#000;border:1px solid var(--b);padding:3px 10px;cursor:pointer}
+button:hover{border-color:var(--a);color:var(--a)}
+button.on{border-color:var(--a);color:var(--a)}
+.up{color:var(--g)}.dn{color:var(--r)}.hint{color:var(--m)}
+#tiles{display:flex;gap:6px;overflow-x:auto;padding:5px 14px;background:#000;border-bottom:2px solid var(--a)}
+body.nt #tiles{display:none}
+.tile{flex:0 0 118px;display:flex;flex-direction:column;gap:1px;background:var(--p);border:1px solid var(--b);padding:3px 7px;text-align:left}
+.tile.ph{opacity:.55;cursor:default}.tile.ph:hover{border-color:var(--b);color:var(--t)}.tile.sel{border-color:var(--a)}
+.tn{color:var(--a);font-weight:600;font-size:10px;text-transform:uppercase;white-space:nowrap}.tc{font-size:14px;font-weight:600}.tm{font-size:9px;color:var(--m);white-space:nowrap}.tm.am{color:var(--a)}.tile svg{width:100%;height:12px}
+#top{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--p);border-bottom:1px solid var(--b);flex-wrap:wrap}
+#top h1{margin:0;font-size:15px;color:var(--a);white-space:nowrap}
+.s{position:relative;flex:1;min-width:280px}
+#q{width:100%;padding:8px 10px;font-size:14px;border-color:#3a4450}
+#res{position:absolute;left:0;right:0;top:100%;background:#000;border:1px solid var(--a);max-height:440px;overflow:auto;z-index:40;display:none}
+#res .r{padding:5px 10px;cursor:pointer;border-bottom:1px solid var(--b);display:flex;gap:8px;align-items:baseline}
+#res .r.hl,#res .r:hover{background:#1c2229}
+#res .r b{color:var(--a);font-weight:600}#res .tg{color:var(--m);font-size:10px;margin-left:auto;white-space:nowrap}#res .ft{padding:5px 10px;color:var(--m);font-size:11px}
+#sel{padding:8px 14px;border-bottom:1px solid var(--b)}
+#srow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#srow label{color:var(--m);font-size:11px;display:flex;align-items:center;gap:5px}
+#chips{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid;padding:2px 8px;background:var(--p)}.chip.ix{border-style:dashed}.chip .cn{cursor:pointer}.chip em{color:var(--a);font-style:normal;font-size:10px}.chip b{cursor:pointer;color:var(--r)}
+details.menu{position:relative}details.menu summary{cursor:pointer;border:1px solid var(--b);padding:4px 10px;background:#000;list-style:none}details.menu summary::-webkit-details-marker{display:none}
+.mp{position:absolute;z-index:30;top:100%;left:0;margin-top:2px;background:#000;border:1px solid var(--a);padding:8px 14px;display:grid;grid-template-columns:repeat(2,auto);gap:5px 22px;min-width:300px}
+.mp label{color:var(--t)!important;font-size:12px!important}.mp label.dis{color:var(--m)!important}
+#tabs{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;border-bottom:1px solid var(--b);gap:0}
+#tabs button.t{border:0;border-bottom:2px solid transparent;color:var(--m);padding:8px 18px;background:none}
+#tabs button.t.on{color:var(--a);border-color:var(--a)}
+#tabs .sp{flex:1}
+#app{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+main{padding:8px 14px;min-width:0}
+#info{font-size:12px;line-height:1.35;margin:2px 0 6px}#info b{margin-right:10px}#info span{color:var(--m)}
+#tc{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:4px 0 6px;font-size:12px}#tc label{display:flex;align-items:center;color:var(--t)}#tc .cl{color:var(--m);font-size:11px}
+#zt{display:flex;gap:4px;align-items:center;margin:2px 0 6px;flex-wrap:nowrap}#zt button{padding:2px 9px}
+#zl{color:var(--m);margin-left:8px;font-size:11px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cw{height:420px;background:var(--p);border:1px solid var(--b);padding:8px;margin-top:2px}
+#xg{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}#xg .bx{background:var(--p);border:1px solid var(--b);padding:6px 8px 0}#xg .bx .cl{color:var(--m);font-size:11px}#xg .cv{height:230px;padding:0}
+#msg{color:var(--a);min-height:18px;margin:6px 0;font-size:12px}#msg a{color:var(--t);text-decoration:underline;cursor:pointer}
+#tbl{overflow-x:auto}
+table{border-collapse:collapse;margin-top:6px;width:100%}
+th,td{padding:3px 10px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--m);font-weight:400}
+h3.sec{margin:16px 0 0;color:var(--a);font-size:12px;border-bottom:1px solid var(--b);padding-bottom:3px}
+.n{color:var(--m);font-size:11px;margin-top:14px;max-width:980px}
+#iw{position:sticky;top:44px;width:330px;max-height:calc(100vh - 52px);overflow:auto;margin:10px 14px 10px 0;background:var(--p);border:1px solid var(--a);font-size:11px}
+#iw>summary{padding:6px 10px;color:var(--a);cursor:pointer}.ib{padding:0 10px 8px}.ib h4{margin:9px 0 3px;font-size:11px}.ib table{margin:0}.ib td,.ib th{padding:1px 5px}.ib td{white-space:normal;overflow-wrap:anywhere}.ib .fb{border-top:1px solid var(--b);margin-top:8px}.ib .au{height:120px;padding:0;background:transparent;border:0}
+@media(max-width:1100px){#app{grid-template-columns:minmax(0,1fr)}#iw{position:static;width:auto;margin:0 14px 14px}#xg{grid-template-columns:1fr}}
+#big{position:fixed;inset:2.5%;background:var(--bg);border:1px solid var(--a);z-index:60;display:none;flex-direction:column;padding:10px}.bh{display:flex;gap:12px;align-items:center;margin-bottom:6px;color:var(--a)}#bigbody{flex:1;overflow:auto}
+.tp{font-size:11px;color:var(--t)}.tile.nc{cursor:default}.tile.nc:hover{border-color:var(--b);color:var(--t)}
+</style></head><body>
+<div id="tiles"><span class="hint">Loading index tiles…</span></div>
+<div id="top"><h1>MF TERMINAL / INDIA</h1><span id="dstat" class="hint" style="font-size:11px"></span><div class="s"><input id="q" placeholder="Search a fund or fund house: type ICICI, parag flexi, 120586…" autocomplete="off"><div id="res"></div></div><span id="tg" class="hint" style="cursor:pointer;border:1px solid var(--b);padding:2px 9px">Hide tiles</span><details class="menu" id="tools"><summary>Tools</summary><div class="mp" style="min-width:160px;grid-template-columns:auto;min-width:230px"><label><a href="#" id="st" style="color:var(--t)">Run self-test</a></label><label><a href="#" id="ds" style="color:var(--t)">Set data source (GitHub URL)…</a></label></div></details></div>
+<section id="sel"><div id="srow"><details class="menu" id="ovd"><summary>+ Benchmarks / indices</summary><div class="mp" id="ovl"><span class="hint">loading…</span></div></details>
+<label>From <input type="date" id="from" autocomplete="off"></label><label>To <input type="date" id="to" autocomplete="off"></label>
+<span id="pre"><button data-p="0">Since inception</button> <button data-p="1">1Y</button> <button data-p="3">3Y</button> <button data-p="5">5Y</button> <button data-p="10">10Y</button></span>
+<span style="flex:1"></span><button id="xl" title="Download everything on this page as Excel tables">Download Excel</button></div><div id="chips"></div></section>
+<nav id="tabs"><button class="t on" data-t="ret">Returns</button><button class="t" data-t="rol">Rolling returns</button><button class="t" data-t="risk">Risk ratios</button><span class="sp"></span></nav>
+<div id="app"><main>
+<div id="info"><span>Search for a fund above to begin. Pick several funds and benchmarks to compare; your choices carry across all three tabs.</span></div>
+<div id="tc"></div>
+<div id="czhome"><div id="czone"><div id="zt"><button data-z="in" title="Zoom in">+</button><button data-z="out" title="Zoom out">&minus;</button><button data-z="1">1M</button><button data-z="3">3M</button><button data-z="6">6M</button><button data-z="12">1Y</button><button data-z="36">3Y</button><button data-z="60">5Y</button><button data-z="all">All</button><span id="zl"></span><button id="zuse" style="display:none" title="Copy the visible range into From and To">Use this range</button><button id="zex" title="Large view (Esc closes)">Expand</button><button id="zpop" title="Open the chart in a separate window">New window</button></div><div id="cw"><canvas id="c"></canvas></div></div></div>
+<div id="xg"><div class="bx"><div class="cl">Risk vs return (each dot is one line)</div><div class="cv" id="g1"><canvas id="sc"></canvas></div></div><div class="bx"><div class="cl">Sharpe (solid) and Sortino (light)</div><div class="cv" id="g2"><canvas id="bs"></canvas></div></div><div class="bx"><div class="cl" id="g3t">Distribution of returns</div><div class="cv" id="g3"><canvas id="hs"></canvas></div></div></div>
+<div id="msg"></div><div id="tbl"></div>
+<p class="n">All figures are computed in your browser from daily NAV published by AMFI (via MFapi.in). Benchmarks, indices, gold and silver are index-fund/ETF NAV proxies, so they differ slightly from the true index (expense ratio, tracking error, dividends). Past performance does not predict future returns. This is research software, not investment advice.</p>
+</main><details id="iw" open style="display:none"></details></div>
+<div id="big"><div class="bh"><b>CHART: LARGE VIEW</b><span class="hint">Esc closes</span><span style="flex:1"></span><button id="bigx">Close</button></div><div id="bigbody"></div></div>
+<script>
+const API='https://api.mfapi.in/mf',$=s=>document.querySelector(s),cache={},X={},S={tab:'ret',sel:[],from:null,to:null,win:36,strict:false,stat:{mean:1,med:0,hi:0,lo:0},rf:6,freq:'d',rb:null,big:false};
+const DG=['direct','growth'];
+const IDX=[['Nifty 50','UTI Nifty 50 Index',[...DG,'nifty 50']],['Sensex','Sensex',[...DG,'sensex']],['Nifty Next 50','Nifty Next 50 Index',[...DG,'next 50']],['Nifty 500','Nifty 500 Index',[...DG,'500']],['Nifty Midcap 150','Midcap 150 Index',[...DG,'midcap 150']],['Nifty Smallcap 250','Smallcap 250 Index',[...DG,'smallcap 250']],['Nifty Bank','Nifty Bank',['etf','nifty bank']],['Gold','Gold BeES',['etf','gold']],['Silver','Silver ETF',['silver']]];
+const BAD=/idcw|payout|reinvest|dividend(?!\s*yield)|\bbonus\b/i;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const fd=v=>new Date(v).toLocaleString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'});
+const pc=x=>x==null||isNaN(x)?'–':(x*100).toFixed(2)+'%',n2=x=>x==null||isNaN(x)?'–':x.toFixed(2);
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2};
+const cut=(d,a,b)=>d.filter(x=>x.t>=a&&x.t<=b);
+const yrs=(a,b)=>(b-a)/(365.25*864e5);
+const back=(t,m)=>{const d=new Date(t),y=d.getUTCFullYear(),mo=d.getUTCMonth()-m,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return Date.UTC(y,mo,Math.min(d.getUTCDate(),last))};
+const msg=s=>$('#msg').textContent=s||'';
+const col=i=>i==0?'#ffb000':i==1?'#3ec8ff':`hsl(${(i*53+120)%360} 60% 62%)`;
+
+async function why(u){
+  const H=new URL(u).host;
+  try{await fetch(u,{mode:'no-cors'});return`${H} answered without CORS headers, which usually means a server error or rate limit on its side for this request`}
+  catch(e){return`the browser could not reach ${H} at all (check network, VPN, firewall or an ad-blocker)`}
+}
+async function jf(u){
+  for(let i=0;i<4;i++){
+    try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status+(r.status==429?' (rate limited, wait a minute)':''));return await r.json()}
+    catch(e){if(i==3)throw e.message=='Failed to fetch'?new Error(await why(u)):e;await new Promise(s=>setTimeout(s,[1000,2500,5000][i]))}
+  }
+}
+function fixBreaks(d){const o=d.map(x=>({t:x.t,v:x.v})),brk=[];for(let i=o.length-1;i>0;i--){const r=o[i].v/o[i-1].v;if(r<.6||r>1.67){brk.push(iso(o[i].t));for(let j=0;j<i;j++)o[j].v*=r}}return{d:o,brk}}
+const fl={};
+function nav(code){return cache[code]?Promise.resolve(cache[code]):fl[code]||(fl[code]=nav0(code).finally(()=>delete fl[code]))}
+async function nav0(code){
+  {const o=await own(code);if(o)return cache[code]=o}
+  const j=await jf(`${API}/${code}`);
+  if(!j||!Array.isArray(j.data)||!j.data.length)throw new Error('MFapi has no NAV history for this scheme (closed, merged or not yet launched)');
+  const d=j.data.map(x=>{const[a,b,c]=x.date.split('-');return{t:Date.UTC(+c,+b-1,+a),v:+x.nav}}).filter(x=>x.v>0).sort((p,q)=>p.t-q.t);
+  const fx=fixBreaks(d);return cache[code]={meta:{scheme_name:'Scheme '+code,fund_house:'',scheme_category:'',...(j.meta||{}),adj:fx.brk},d:fx.d};
+}
+async function navIsin(isin){
+  isin=isin.toUpperCase();const k='isin:'+isin;
+  if(cache[k])return cache[k];
+  const j=await jf(`https://mf.captnemo.in/nav/${isin}`);
+  if(!j||!Array.isArray(j.historical_nav)||!j.historical_nav.length)throw new Error('the backup source has no NAV history for '+isin);
+  const d=j.historical_nav.map(([a,v])=>({t:Date.parse(a),v:+v})).filter(x=>x.v>0&&!isNaN(x.t)).sort((p,q)=>p.t-q.t);
+  const fx=fixBreaks(d);return cache[k]={d:fx.d,meta:{adj:fx.brk,scheme_name:j.name||isin,fund_house:'',scheme_category:'',source:'mf.captnemo.in (backup, AMFI data, updated daily)'}};
+}
+async function find(q){const r=await jf(`${API}/search?q=${encodeURIComponent(q)}`);return Array.isArray(r)?r:[]}
+let LIST;
+function schemes(){
+  if(!LIST){msg('Loading the scheme list (first search only, a few MB)…');LIST=(DATA_BASE?ownIndex().then(ix=>ix?[...ix.map.values()].map(r=>({schemeCode:r.c,schemeName:r.n})):jf(API)):jf(API)).then(a=>{msg('');return Array.isArray(a)?a:[]}).catch(e=>{LIST=null;msg('');throw e})}
+  return LIST;
+}
+const ALT=[[/large\s*cap/,'bluechip'],[/blue\s*chip/,'large cap'],[/\bpru\b/,'prudential']];
+async function smart(q){
+  const seen=new Map(),vs=[q.toLowerCase()];
+  for(const[r,s]of ALT)if(r.test(vs[0]))vs.push(vs[0].replace(r,s));
+  let all=[];try{all=await schemes()}catch(e){}
+  if(all.length>1000){
+    for(const v of vs){const tk=v.split(/\s+/).filter(Boolean);all.forEach(i=>{if(tk.every(t=>i.schemeName.toLowerCase().includes(t)))seen.set(i.schemeCode,i)})}
+    return[...seen.values()];
+  }
+  for(const v of vs){
+    const tk=v.split(/\s+/).filter(Boolean),keys=[...new Set(tk)].sort((a,b)=>b.length-a.length).slice(0,2);
+    (await Promise.all(keys.map(k=>find(k).catch(()=>[])))).flat().forEach(i=>{if(tk.every(t=>i.schemeName.toLowerCase().includes(t)))seen.set(i.schemeCode,i)});
+  }
+  return[...seen.values()];
+}
+async function cand(q,must){
+  const r=await smart(q),ok=r.filter(x=>must.every(m=>x.schemeName.toLowerCase().includes(m))&&!BAD.test(x.schemeName));
+  return ok.sort((a,b)=>a.schemeCode-b.schemeCode).slice(0,3);
+}
+const resolve=async(q,m)=>(await cand(q,m))[0]||null;
+function guess(m){
+  const s=(m.scheme_category+' '+m.scheme_name).toLowerCase();
+  if(/silver/.test(s))return'Silver';if(/gold/.test(s))return'Gold';if(/bank/.test(s))return'Nifty Bank';
+  if(/small/.test(s))return'Nifty Smallcap 250';if(/large\s*(&|and)\s*mid|flexi|multi|elss|focus|value|contra/.test(s))return'Nifty 500';
+  if(/mid/.test(s))return'Nifty Midcap 150';if(/next 50/.test(s))return'Nifty Next 50';if(/sensex/.test(s))return'Sensex';
+  return'Nifty 50';
+}
+
+function p2p(a){const r=a.at(-1).v/a[0].v-1,y=yrs(a[0].t,a.at(-1).t);return{r,y,c:y>=1?(1+r)**(1/y)-1:null}}
+function roll(d,months){
+  const o=[];let j=0;
+  for(let i=0;i<d.length;i++){
+    const tg=back(d[i].t,months);
+    if(tg<d[0].t)continue;
+    while(j<i&&d[j+1].t<=tg)j++;
+    const r=d[i].v/d[j].v,y=yrs(d[j].t,d[i].t);
+    o.push({x:d[i].t,y:(months>=12?r**(1/y)-1:r-1)*100});
+  }
+  return o;
+}
+function align(f,b){const m=new Map(b.map(x=>[x.t,x.v]));const o=[];for(const x of f){const y=m.get(x.t);if(y)o.push([x.t,x.v,y])}return o}
+function risk(o,rfa){
+  const k=(o.length-1)/yrs(o[0][0],o.at(-1)[0]),rd=(1+rfa)**(1/k)-1,F=[],B=[];
+  for(let i=1;i<o.length;i++){F.push(o[i][1]/o[i-1][1]-1);B.push(o[i][2]/o[i-1][2]-1)}
+  const fe=F.map(x=>x-rd),be=B.map(x=>x-rd),mf=mean(fe),mb=mean(be);
+  let cv=0,vb=0,vf=0;
+  for(let i=0;i<fe.length;i++){cv+=(fe[i]-mf)*(be[i]-mb);vb+=(be[i]-mb)**2;vf+=(fe[i]-mf)**2}
+  const beta=cv/vb,sda=sd(F)*Math.sqrt(k),ex=F.map((x,i)=>x-B[i]),te=sd(ex)*Math.sqrt(k);
+  const dsd=Math.sqrt(mean(fe.map(x=>Math.min(x,0)**2)))*Math.sqrt(k);
+  const cap=up=>{const ix=B.map((x,i)=>(up?x>0:x<0)?i:-1).filter(i=>i>=0);return ix.length?mean(ix.map(i=>F[i]))/mean(ix.map(i=>B[i]))*100:NaN};
+  return{sd:sda,sharpe:mf*k/sda,sortino:mf*k/dsd,beta,alpha:(mf-beta*mb)*k,r2:cv*cv/(vb*vf),te,ir:mean(ex)*k/te,up:cap(true),dn:cap(false)};
+}
+function dd(a){let p=0;return a.map(x=>{p=Math.max(p,x.v);return{x:x.t,y:(x.v/p-1)*100}})}
+function ret(d,m){
+  const e=d.at(-1),s=d.findLast(x=>x.t<=back(e.t,m));
+  if(!s)return null;const r=e.v/s.v-1;return m>=12?(1+r)**(12/m)-1:r;
+}
+
+/* ---------- rendering ---------- */
+let ch;
+function bkt(d,g){
+  const sp=yrs(d[0].t,d.at(-1).t);g=g||(sp<1?'m':sp<=3?'q':'y');const o=[],key=t=>{const x=new Date(t),y=x.getUTCFullYear(),m=x.getUTCMonth();return g=='m'?y*12+m:g=='q'?y*4+(m/3|0):y};
+  let prev=d[0],c=null;
+  for(const x of d){const k=key(x.t);if(!c||c.k!=k){if(c){o.push(c);prev=c.l}c={k,p:prev,a:prev.t}}c.l=x;c.b=x.t}
+  o.push(c);return o.map(c=>({k:c.k,a:c.a,b:c.b,r:c.l.v/c.p.v-1}));
+}
+let LAST=null,Z=null;
+const fdd=v=>new Date(v).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'});
+const zui=(a,b,z)=>{$('#zl').textContent=(z?'Zoomed ':'Full range ')+iso(a)+' to '+iso(b)+(z?'  |  Shift+drag pans, double-click resets':'  |  drag to zoom, Ctrl+wheel');$('#zuse').style.display=z?'':'none'};
+const zUI=zui;
+function draw(sets,unit,bars){
+  if(ch)ch.destroy();
+  LAST={sets,unit,bars:bars||null};
+  const cv=$('#c'),ctx=cv.getContext('2d'),hid=new Set(),lg=[],MINR=5*864e5;let hv=null,G=null,dr=null,moved=false;const FONT='11px ui-monospace,Consolas,monospace';
+  const lgN=s=>{const t=sn(s.n);return t.length>64?t.slice(0,63)+'…':t};
+  const nice=(a,b,n)=>{const r=(b-a)||1,s0=r/n,m=10**Math.floor(Math.log10(s0)),s=[1,2,5,10].map(k=>k*m).find(k=>k>=s0),o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9;v+=s)o.push(+v.toPrecision(12));return o};
+  const geo=()=>{const p=cv.parentNode,W=p.clientWidth-16,H=p.clientHeight-16,vis=sets.map((s,i)=>({...s,i})).filter(s=>!hid.has(s.i)&&s.d.length);
+    const all=vis.flatMap(s=>s.d);if(W<80||H<80||!all.length)return null;
+    let X0=Infinity,X1=-Infinity;all.forEach(q=>{if(q.x<X0)X0=q.x;if(q.x>X1)X1=q.x});
+    let x0=X0,x1=X1;if(Z){x0=Math.max(Z.a,X0);x1=Math.min(Z.b,X1)}
+    const yv=vis.flatMap(s=>s.lab?s.d:s.d.filter(q=>q.x>=x0&&q.x<=x1)).map(q=>q.y),ys=yv.length?yv:all.map(q=>q.y);let y0=Math.min(...ys),y1=Math.max(...ys);const pd=((y1-y0)||1)*.06;y0-=pd;y1+=pd;
+    ctx.font=FONT;let rows=1,lx=50;sets.forEach(s=>{const w=ctx.measureText(lgN(s)).width+28;if(lx+w>W-8){rows++;lx=50}lx+=w+6});
+    const Y=bars?Math.ceil(Math.max(...bars.map(b=>Math.abs(b.r*100)))*1.15)||1:0,L=50,R=bars?46:26,T=14+rows*16+8,B=26;
+    return{W,H,vis,X0,X1,x0,x1,y0,y1,Y,L,R,T,B,px:x=>L+(x-x0)/((x1-x0)||1)*(W-L-R),py:y=>T+(1-(y-y0)/(y1-y0))*(H-T-B),p2:v=>T+(1-(v+Y)/(2*Y))*(H-T-B)}};
+  const paint=()=>{
+    const g=geo(),r=devicePixelRatio||1;if(!g)return;G=g;const{W,H,vis,L,R,T,B,px,py,p2}=g;
+    cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,W,H);ctx.font=FONT;
+    const yt=nice(g.y0,g.y1,5),st=yt.length>1?yt[1]-yt[0]:1,fm=v=>(st<1?v.toFixed(2):v.toFixed(0))+unit,TF=(g.x1-g.x0)<4e10?fdd:fd;
+    ctx.textBaseline='middle';ctx.textAlign='right';
+    yt.forEach(v=>{ctx.strokeStyle='#1a2027';ctx.beginPath();ctx.moveTo(L,py(v));ctx.lineTo(W-R,py(v));ctx.stroke();ctx.fillStyle='#7a8590';ctx.fillText(fm(v),L-6,py(v))});
+    ctx.textBaseline='top';for(let i=0;i<=7;i++){const x=g.x0+(g.x1-g.x0)*i/7;ctx.textAlign=i==7?'right':i==0?'left':'center';ctx.fillStyle='#7a8590';ctx.fillText(TF(x),px(x),H-B+8)}
+    if(bars){ctx.textBaseline='middle';ctx.textAlign='left';[-1,-.5,0,.5,1].forEach(k=>{ctx.fillStyle='#7a8590';ctx.fillText((k*g.Y).toFixed(0)+'%',W-R+6,p2(k*g.Y))});
+      ctx.strokeStyle='#2c343d';ctx.beginPath();ctx.moveTo(L,p2(0));ctx.lineTo(W-R,p2(0));ctx.stroke();
+      bars.forEach(b=>{const a=Math.max(px(b.a),L),e=Math.min(px(b.b),W-R),z=p2(0),y=p2(b.r*100);if(e<=a)return;ctx.fillStyle=b.r>=0?'rgba(53,208,127,.2)':'rgba(255,93,93,.2)';ctx.fillRect(a,Math.min(y,z),Math.max(e-a-1,1),Math.abs(y-z));
+        if(e-a>40){ctx.fillStyle='#8f9aa5';ctx.textAlign='center';ctx.textBaseline=b.r>=0?'bottom':'top';ctx.fillText((b.r*100).toFixed(1)+'%',(a+e)/2,b.r>=0?y-2:y+2)}})}
+    ctx.save();ctx.beginPath();ctx.rect(L,T,W-L-R,H-T-B);ctx.clip();
+    [...vis].reverse().forEach(s=>{ctx.strokeStyle=s.c||col(s.i);ctx.lineWidth=s.lab?1.8:s.dash?1.2:(s.i==0?2.4:1.5);ctx.setLineDash(s.dash?[6,4]:[]);ctx.lineJoin='round';ctx.beginPath();s.d.forEach((q,k)=>k?ctx.lineTo(px(q.x),py(q.y)):ctx.moveTo(px(q.x),py(q.y)));ctx.stroke();if(s.fill&&s.d.length>1){ctx.lineTo(px(s.d.at(-1).x),py(0));ctx.lineTo(px(s.d[0].x),py(0));ctx.closePath();ctx.globalAlpha=.16;ctx.fillStyle=s.c||col(s.i);ctx.fill();ctx.globalAlpha=1}});ctx.restore();ctx.setLineDash([]);
+    ctx.font=FONT;ctx.textAlign='right';ctx.textBaseline='bottom';vis.filter(s=>s.lab).forEach(s=>{const q=s.d.at(-1);ctx.fillStyle=s.c||col(s.i);ctx.fillText(s.n,W-R-4,py(q.y)-3)});
+    if(dr&&!dr.pan&&moved){const a=Math.max(Math.min(dr.x,dr.cx),L),e=Math.min(Math.max(dr.x,dr.cx),W-R);ctx.fillStyle='rgba(255,176,0,.12)';ctx.strokeStyle='#ffb000';ctx.fillRect(a,T,e-a,H-T-B);ctx.strokeRect(a,T,e-a,H-T-B)}
+    lg.length=0;let lx=L,ly=4;ctx.textAlign='left';ctx.textBaseline='middle';
+    sets.forEach((s,i)=>{const t=lgN(s),w=ctx.measureText(t).width+28;if(lx+w>W-8){lx=L;ly+=16}
+      ctx.fillStyle=hid.has(i)?'#3a424b':(s.c||col(i));ctx.fillRect(lx,ly+4,12,3);ctx.fillStyle=hid.has(i)?'#5a646e':'#d8dde2';ctx.fillText(t,lx+16,ly+6);lg.push({i,x:lx,y:ly,w,h:14});lx+=w+6});
+    if(hv!=null&&!(dr&&moved)){const xv=g.x0+(hv-L)/(W-L-R)*(g.x1-g.x0),rows=vis.map(s=>{let best=s.d[0];for(const q of s.d){if(Math.abs(q.x-xv)<Math.abs(best.x-xv))best=q}return{s,q:best}}).filter(o=>Math.abs(o.q.x-xv)<(g.x1-g.x0)*.02);
+      if(rows.length){const x=px(rows[0].q.x);ctx.strokeStyle='#ffb000';ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,H-B);ctx.stroke();
+        const tx=[iso(rows[0].q.x),...rows.map(o=>`${sn(o.s.n).slice(0,30)}: ${o.q.y.toFixed(2)}${unit}`)],bw=Math.max(...tx.map(t=>ctx.measureText(t).width))+14,bh=tx.length*15+8,bx=x+bw+10>W?x-bw-8:x+8;
+        ctx.fillStyle='rgba(0,0,0,.88)';ctx.strokeStyle='#ffb000';ctx.fillRect(bx,T+4,bw,bh);ctx.strokeRect(bx,T+4,bw,bh);ctx.textAlign='left';ctx.textBaseline='middle';
+        tx.forEach((t,k)=>{ctx.fillStyle=k?(rows[k-1].s.c||col(rows[k-1].s.i)):'#ffb000';ctx.fillText(t,bx+7,T+4+4+k*15+7)})}}
+    zUI(g.x0,g.x1,!!Z);
+  };
+  const setZ=(a,b)=>{if(a==null||!G)Z=null;else{let w=Math.max(b-a,MINR);if(w>=G.X1-G.X0)Z=null;else{a=Math.max(G.X0,Math.min(a,G.X1-w));Z={a,b:a+w}}}paint()};
+  const xv=px=>G.x0+(px-G.L)/(G.W-G.L-G.R)*(G.x1-G.x0);
+  cv.onmousedown=e=>{if(e.button||!G)return;dr={x:e.offsetX,cx:e.offsetX,pan:e.shiftKey,a0:G.x0,b0:G.x1};moved=false};
+  cv.onmousemove=e=>{hv=e.offsetX;if(dr){dr.cx=e.offsetX;if(Math.abs(e.offsetX-dr.x)>3)moved=true;if(dr.pan&&moved&&G){const dx=(e.offsetX-dr.x)/(G.W-G.L-G.R)*(dr.b0-dr.a0);setZ(dr.a0-dx,dr.b0-dx);return}}paint()};
+  cv.onmouseup=e=>{if(dr&&!dr.pan&&moved&&G&&Math.abs(e.offsetX-dr.x)>8)setZ(xv(Math.min(dr.x,e.offsetX)),xv(Math.max(dr.x,e.offsetX)));dr=null;paint()};
+  cv.onmouseleave=()=>{hv=null;dr=null;paint()};
+  cv.ondblclick=()=>setZ(null);
+  cv.onclick=e=>{if(moved){moved=false;return}const o=lg.find(l=>e.offsetX>=l.x&&e.offsetX<=l.x+l.w&&e.offsetY>=l.y&&e.offsetY<=l.y+l.h);if(o){hid.has(o.i)?hid.delete(o.i):hid.add(o.i);paint()}};
+  const wheel=e=>{if(!e.ctrlKey||!G)return;e.preventDefault();const f=e.deltaY<0?.8:1.25,c=xv(e.offsetX);setZ(c-(c-G.x0)*f,c+(G.x1-c)*f)};
+  cv.addEventListener('wheel',wheel,{passive:false});
+  const ro=new ResizeObserver(paint);ro.observe(cv.parentNode);paint();
+  ch={set:setZ,ext:()=>G?[G.X0,G.X1]:null,cur:()=>G?[G.x0,G.x1]:null,destroy(){ro.disconnect();cv.onmousedown=cv.onmousemove=cv.onmouseup=cv.onmouseleave=cv.onclick=cv.ondblclick=null;cv.removeEventListener('wheel',wheel);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height)}};
+  fitChart();
+}
+const ztClick=e=>{const k=e.target.dataset.z;if(!k||!ch)return;const E=ch.ext(),C=ch.cur();if(!E)return;
+  if(k=='all')ch.set(null);else if(k=='in'||k=='out'){const f=k=='in'?.6:1.6,m=(C[0]+C[1])/2,w=(C[1]-C[0])*f/2;ch.set(m-w,m+w)}else ch.set(back(E[1],+k),E[1])};
+$('#zt').onclick=ztClick;
+$('#zuse').onclick=()=>{const C=ch&&ch.cur();if(!C)return;$('#from').value=iso(C[0]);$('#to').value=iso(C[1]);Z=null;view()};
+function bigOpen(){if(!LAST)return;S.big=true;$('#big').style.display='flex';$('#bigbody').append($('#czone'));$('#cw').style.height='calc(100vh - 190px)'}
+function bigClose(){S.big=false;$('#big').style.display='none';$('#czhome').append($('#czone'));fitChart()}
+$('#zex').onclick=bigOpen;$('#bigx').onclick=bigClose;
+addEventListener('keydown',e=>{if(e.key=='Escape'&&S.big)bigClose()});
+$('#zpop').onclick=()=>{
+  if(!LAST)return;const sw=screen.availWidth||1400,sh=screen.availHeight||900,w=window.open('','mfchart',`width=${Math.min(1350,sw-80)},height=${Math.min(820,sh-100)},left=${(screen.availLeft||0)+40},top=${(screen.availTop||0)+40}`);if(!w){msg('Pop-up blocked. Allow pop-ups for this page and try again.');return}
+  const D=JSON.stringify({s:LAST.sets,u:LAST.unit,b:LAST.bars}),tt=($('#info b')||{}).textContent||'';
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>MF Terminal chart</title><style>${document.querySelector('style').textContent}#zex,#zpop,#zuse{display:none!important}</style><body style="padding:18px 20px"><h3 style="margin:0 0 8px;padding-top:2px;color:#ffb000">${tt}</h3><div id="czone">${$('#zt').outerHTML}<div id="cw" style="height:calc(100vh - 120px);background:#11151a;border:1px solid #232a33;padding:8px"><canvas id="c" style="display:block"></canvas></div></div><script>const $=s=>document.querySelector(s),S={big:true},iso=${iso},fd=${fd},fdd=${fdd},col=${col},sn=${sn},back=${back},zui=${zui},zUI=zui,fitChart=()=>{};let ch=null,Z=null,LAST=null;${draw}\nconst ztClick=${ztClick};$('#zt').onclick=ztClick;const D=${D};draw(D.s,D.u,D.b);<\/script>`);w.document.close();
+};
+const T=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const reb=a=>a.map(x=>({x:x.t,y:x.v/a[0].v*100}));
+const sn=n=>n.replace(/\s*\(erstwhile[^)]*\)/i,'').replace(/\s*-?\s*(Direct|Regular)\s+Plan\s*-?\s*(Growth(\s+Option)?)?/i,' ($1)').trim();
+const cyr=d=>{const last={},o={};d.forEach(x=>last[new Date(x.t).getUTCFullYear()]=x.v);const ys=Object.keys(last).map(Number);ys.forEach((y,i)=>o[y]=last[y]/(i?last[ys[i-1]]:d[0].v)-1);return o};
+const kv=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
+
+/* ================= Stage A app: one selection shared by all tabs ================= */
+let DB='';try{DB=new URLSearchParams(location.search).get('data')||localStorage.getItem('mf_data_base')||''}catch(e){}
+const DATA_BASE=DB?DB.replace(/\/*$/,'/'):'';   /* your GitHub data feed, e.g. https://USER.github.io/mf-data/ ; empty = MFapi only */
+const STORE={err:''};
+const AUMD={};
+async function sf(u,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+let OIX=null;
+async function ownIndex(){
+  if(!DATA_BASE)return null;
+  if(!OIX)OIX=sf(DATA_BASE+'index.json').then(j=>{const m=new Map();(j.rows||[]).forEach(r=>m.set(r[0],{c:r[0],n:r[1],i:r[2],k:r[3],h:r[4],f:r[5],l:r[6]}));return{map:m,meta:j.meta||{}}}).catch(e=>{OIX=null;STORE.err=e.message;return null});
+  return OIX;
+}
+async function own(code){
+  const ix=await ownIndex();if(!ix)return null;const row=ix.map.get(+code);if(!row)return null;
+  let j;try{j=await sf(DATA_BASE+'nav/'+code+'.json')}catch(e){return null}
+  if(!j||!j.t||!j.v||j.t.length<2)return null;
+  const t0=Date.parse(j.f),fx=fixBreaks(j.t.map((o,i)=>({t:t0+o*864e5,v:j.v[i]})).filter(x=>x.v>0));
+  return{meta:{scheme_name:row.n,fund_house:row.h,scheme_category:row.k,isin_growth:row.i,scheme_code:code,source:'your GitHub data store (NAV to '+row.l+')',adj:fx.brk},d:fx.d};
+}
+async function dstat(){
+  const el=$('#dstat');
+  const qs=Q&&Q.meta?' | Quotes '+new Date(Q.meta.updated).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' (delayed)':(quotesURL()?' | Quotes: not available yet':'');
+  if(!DATA_BASE){el.textContent='Data: MFapi.in (live)';return}
+  el.textContent='Data: checking your GitHub store…';const ix=await ownIndex();
+  el.textContent=(ix?`Data: your GitHub store, NAV to ${ix.meta.nav_to||'?'} (${ix.map.size.toLocaleString()} schemes)`:'Data: GitHub store unreachable, using MFapi.in')+qs;
+  el.style.color=ix?'':'var(--a)';
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const funds=()=>S.sel.filter(i=>i.type=='f'),prim=()=>funds()[0];
+let colN=0;
+const mkF=(f,code)=>({key:'f:'+f.meta.scheme_name,type:'f',n:f.meta.scheme_name,code,d:f.d,meta:f.meta,c:col(colN++)});
+const mkI=n=>({key:'i:'+n,type:'i',n:n+' (proxy)',base:n,d:X[n].d,meta:{scheme_category:'Index proxy'},c:col(colN++)});
+const rbName=()=>S.rb===''?null:(S.rb&&X[S.rb]?S.rb:(prim()?guess(prim().meta):null));
+const rbs=()=>{const n=rbName();return n&&X[n]?{n:n+' (proxy)',base:n,d:X[n].d}:null};
+const nmS=i=>{const t=sn(i.n);return`<span title="${esc(i.n)}">${esc(t.length>32?t.slice(0,31)+'…':t)}</span>`};
+const clr=x=>x==null||!isFinite(x)?'–':`<span style="color:var(--${x>=0?'g':'r'})">${pc(x)}</span>`;
+const sec=(t,x)=>`<h3 class="sec">${t}</h3>${x}`;
+
+/* ---------- index proxies (tiles + menu) ---------- */
+const ready=(async()=>{
+  const q=[...IDX],w=async()=>{for(let a;a=q.shift();){try{const[n,s,m]=a;let best=null;
+    for(const c of await cand(s,m)){let f;try{f=await nav(c.schemeCode)}catch(e){continue}const last=f.d.at(-1).t;if(!best||last>best.last)best={c,f,last};if(Date.now()-last<10*864e5){best={c,f,last};break}}
+    if(best)X[n]={scheme:best.c.schemeName,d:best.f.d,brk:best.f.meta.adj}}catch(e){}}};
+  await Promise.all([w(),w()]);
+  tiles();idxMenu();if(S.tab=='risk')tabCtl();render();
+})();
+const PH=['Nasdaq','S&P 500','USD/INR'];
+/* tiles: [label, proxy name for chart lines]. Real levels come from quotes.json when the GitHub quotes job runs. */
+const TILES=[['Nifty 50','Nifty 50'],['Sensex','Sensex'],['Nifty Next 50','Nifty Next 50'],['Nifty 500','Nifty 500'],['Nifty Midcap 150','Nifty Midcap 150'],['Nifty Smallcap 250','Nifty Smallcap 250'],['Nifty Bank','Nifty Bank'],['Gold','Gold'],['Silver','Silver'],['USD/INR',''],['S&P 500',''],['Nasdaq','']];
+let Q=null;
+function quotesURL(){const m=DATA_BASE.match(/^https:\/\/([^.\/]+)\.github\.io\/([^\/]+)\//);return m?`https://raw.githubusercontent.com/${m[1]}/${m[2]}/quotes/quotes.json`:''}
+async function loadQuotes(){const u=quotesURL();if(!u)return;try{Q=await sf(u+'?t='+Math.floor(Date.now()/300000))}catch(e){Q=null}tiles();dstat()}
+const fmtP=p=>p>=1000?p.toLocaleString('en-IN',{maximumFractionDigits:2}):p.toFixed(2);
+const sparkSvg=(vals,up)=>{if(!vals||vals.length<3)return'<svg viewBox="0 0 100 12"></svg>';const mn=Math.min(...vals),mx=Math.max(...vals),pts=vals.map((v,i)=>`${(i/(vals.length-1)*100).toFixed(1)},${(11-(v-mn)/((mx-mn)||1)*10).toFixed(1)}`).join(' ');return`<svg viewBox="0 0 100 12" preserveAspectRatio="none" style="color:var(--${up?'g':'r'})"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`};
+function tiles(){
+  const items=(Q&&Q.items)||{},html=TILES.map(([lab,px])=>{
+    const q=items[lab],xd=px&&X[px]?X[px]:null,key=xd?px:'';
+    if(q){
+      const up=q.pc>=0,stale=q.old||Date.now()-new Date(q.t)>3*864e5,when=new Date(q.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),
+        sp=q.sp&&q.sp.length>2?q.sp:(xd?xd.d.slice(-22).map(x=>x.v):null),extra=q.inr?` About ₹${q.inr.toLocaleString('en-IN')} ${q.inr_unit}, before import duty and GST.`:'';
+      return`<button class="tile${key?'':' nc'}" data-n="${esc(key)}" title="${esc(lab)} ${q.p} (${q.src}, delayed).${key?' Click to add this index to the charts.':' Chart comparison for this one needs index history files.'}${esc(extra)}"><span class="tn">${esc(lab)}</span><span class="tc ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(q.pc).toFixed(2)}%</span><span class="tp">${fmtP(q.p)}${lab=='Gold'||lab=='Silver'?' US$':''}</span>${sparkSvg(sp,up)}<span class="tm${stale?' am':''}">${stale?'old: ':''}${when}</span></button>`}
+    if(xd){
+      const d=xd.d,l=d.at(-1),p=d.at(-2)||l,c=l.v/p.v-1,age=Math.round((Date.now()-l.t)/864e5),adj=xd.brk&&xd.brk.length;
+      return`<button class="tile" data-n="${esc(px)}" title="Click to add or remove this index on the charts. Proxy: ${esc(xd.scheme)} | NAV ${l.v.toFixed(2)} on ${iso(l.t)}${adj?' | adjusted for unit split/jump on '+xd.brk.join(', '):''}"><span class="tn">${esc(lab)}${adj?' ⚠':''}</span><span class="tc ${c>=0?'up':'dn'}">${c>=0?'▲':'▼'} ${(Math.abs(c)*100).toFixed(2)}%</span>${sparkSvg(d.slice(-22).map(x=>x.v),c>=0)}<span class="tm">1M ${pc(ret(d,1))} | 1Y ${pc(ret(d,12))}</span>${age>3?`<span class="tm am">stale: ${iso(l.t)}</span>`:''}</button>`}
+    return`<button class="tile ph nc" disabled title="Needs the live quotes job (see the setup guide)"><span class="tn">${esc(lab)}</span><span class="tc hint">–</span><span class="tm">not connected</span></button>`}).join('');
+  $('#tiles').innerHTML=html;chips();
+}
+function idxMenu(){
+  const names=IDX.map(i=>i[0]).filter(n=>X[n]);
+  $('#ovl').innerHTML=names.map(n=>`<label><input type="checkbox" data-ov="${esc(n)}">${esc(n)}<em class="bk" style="color:var(--a);font-style:normal"></em></label>`).join('')
+   +PH.map(n=>`<label class="dis" title="Needs the live data feed (Stage B)"><input type="checkbox" disabled>${n} (not connected)</label>`).join('');
+}
+
+/* ---------- fast search over the full scheme list ---------- */
+let SI=null,cur=[],hl=-1;
+async function siReady(){if(SI)return SI;const L=await schemes();SI=L.map(x=>{const l=x.schemeName.toLowerCase();return{c:x.schemeCode,n:x.schemeName,l,dir:/direct/.test(l),gr:/growth/.test(l),bad:BAD.test(x.schemeName),etf:/\betf\b|exchange traded/.test(l),reg:/regular/.test(l)}});return SI}
+function rank(q){
+  const v0=q.toLowerCase().trim(),vs=[v0];for(const[r,s]of ALT)if(r.test(v0))vs.push(v0.replace(r,s));
+  const idcw=/idcw|dividend|payout|bonus|reinvest/.test(v0),out=new Map();let total=0;
+  for(const v of vs){const tk=v.split(/\s+/).filter(Boolean);if(!tk.length)continue;
+    for(const x of SI){if(x.bad&&!idcw)continue;let ok=true;for(const t of tk)if(!x.l.includes(t)){ok=false;break}if(!ok)continue;
+      let sc=0;if(x.l.startsWith(tk[0]))sc+=100;for(const t of tk)if(x.l.startsWith(t)||x.l.includes(' '+t)||x.l.includes('-'+t))sc+=10;
+      sc+=(x.dir?8:0)+(x.gr?4:0)-x.c/2e5;const a=AUMD[x.c];if(a&&a.q&&a.q.length)sc+=Math.log10(Math.max(1,a.q.at(-1)[1]))*3;
+      if(!out.has(x.c)){out.set(x.c,{c:x.c,n:x.n,sc,x});total++}}}
+  return{list:[...out.values()].sort((a,b)=>b.sc-a.sc).slice(0,20),total,house:v0.split(/\s+/).length==1};
+}
+function showRes(q){
+  const box=$('#res'),raw=q.trim();hl=-1;
+  if(raw.length<2){box.style.display='none';return}
+  let foot='';
+  if(/^\d{5,7}$/.test(raw)||/^INF[0-9A-Z]{9}$/i.test(raw)){cur=[{c:raw.toUpperCase(),n:(/^\d/.test(raw)?'Load AMFI scheme code ':'Load ISIN ')+raw.toUpperCase(),x:null}]}
+  else{if(!SI){box.innerHTML='<div class="ft">Loading the scheme list…</div>';box.style.display='block';return}
+    const r=rank(raw);cur=r.list;if(!cur.length){box.innerHTML='<div class="ft">No matches. Try fewer or different words (e.g. "parag flexi").</div>';box.style.display='block';return}
+    foot=`<div class="ft">Showing ${cur.length} of ${r.total} matches.${r.house?' Ranked by plan type and age until AUM data is loaded.':''} Keep typing to narrow. Enter picks the highlighted fund.</div>`}
+  const tk=raw.toLowerCase().split(/\s+/).filter(Boolean).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),re=tk.length?new RegExp('('+tk.join('|')+')','ig'):null;
+  box.innerHTML=cur.map((o,i)=>`<div class="r" data-i="${i}"><span>${re?esc(o.n).replace(re,'<b>$1</b>'):esc(o.n)}</span><span class="tg">${o.x?[o.x.etf?'ETF':o.x.dir?'Direct':o.x.reg?'Regular':'',o.x.gr?'Growth':''].filter(Boolean).join(' · '):''}</span></div>`).join('')+foot;
+  box.style.display='block';
+}
+function pick(i){const o=cur[i];if(!o)return;$('#res').style.display='none';$('#q').value='';addFund(o.c)}
+function hiRow(){document.querySelectorAll('#res .r').forEach((r,i)=>r.classList.toggle('hl',i==hl));const e=document.querySelector('#res .r.hl');if(e)e.scrollIntoView({block:'nearest'})}
+
+/* ---------- selection ---------- */
+async function addFund(code){
+  if(funds().length>=5){msg('Five funds is the maximum. Remove one first.');return}
+  msg('Loading fund…');
+  try{const f=await(/^INF/i.test(String(code))?navIsin(code):nav(code));if(f.d.length<2)throw new Error('only '+f.d.length+' NAV point(s) exist');
+    const it=mkF(f,code);if(S.sel.some(s=>s.key==it.key)){msg('That fund is already selected.');return}
+    const first=!funds().length;S.sel.splice(funds().length,0,it);
+    if(first){await ready;const g=guess(f.meta);if(X[g]&&!S.sel.some(s=>s.key=='i:'+g))S.sel.push(mkI(g))}
+    Z=null;msg('');loadAum(it);render();
+  }catch(e){fetchFail(code,e)}
+}
+async function fetchFail(code,e){
+  console.error(e);let L=[];try{L=await schemes()}catch(_){}
+  const me=L.find(x=>String(x.schemeCode)==String(code)),base=me?me.schemeName.replace(/\s*-?\s*(direct|regular)\b.*$/i,'').trim().toLowerCase():'';
+  const sib=base?L.filter(x=>x.schemeCode!=code&&x.schemeName.toLowerCase().startsWith(base)&&!BAD.test(x.schemeName)&&/growth/i.test(x.schemeName)).slice(0,4):[];
+  $('#msg').innerHTML=`Could not fetch ${esc(code)}${me?' ('+esc(me.schemeName)+')':''}: ${esc(e.message)}. <a href="#" data-rt="${esc(code)}">Retry</a>${sib.length?' | Other plans: '+sib.map(x=>`<a href="#" data-rt="${x.schemeCode}">${esc(x.schemeName.replace(/^.*?(direct|regular)/i,'$1').slice(0,38))}</a>`).join(' | '):''}`;
+}
+function toggleIdx(n){if(!X[n])return;const k='i:'+n,i=S.sel.findIndex(s=>s.key==k);if(i>=0)S.sel.splice(i,1);else S.sel.push(mkI(n));Z=null;render()}
+function loadAum(it){if(DATA_BASE&&!(it.code in AUMD)){AUMD[it.code]=null;sf(DATA_BASE+'aum/'+it.code+'.json').then(j=>{AUMD[it.code]=j;render()}).catch(()=>{})}}
+function aumYears(j){const a=(j&&j.q||[]).slice(-20),o=[];for(let g=a.length;g>0;g-=4){const s=a.slice(Math.max(0,g-4),g);o.unshift({n:s.at(-1)[0],v:mean(s.map(x=>x[1]))})}return o}
+
+/* ---------- context: the selection, the date range and the common start ---------- */
+function ctx(){
+  const sel=S.sel.filter(i=>i.d&&i.d.length>1);if(!sel.length)return null;
+  const cs=Math.max(...sel.map(i=>i.d[0].t)),ce=Math.max(...sel.map(i=>i.d.at(-1).t)),t0=S.from!=null?S.from:cs,t1=S.to!=null?S.to:ce;
+  let L=sel.map(i=>({...i,w:cut(i.d,t0,t1)})).filter(i=>i.w.length>1);
+  if(!L.length)return{empty:true,t0,t1,cs,ce,L:[]};
+  const s=Math.max(...L.map(i=>i.w[0].t));
+  const yk=sel.reduce((a,i)=>i.d[0].t>a.d[0].t?i:a,sel[0]).key;
+  L=L.map(i=>({...i,w:i.w.filter(x=>x.t>=s)})).filter(i=>i.w.length>1);
+  return{L,t0,t1,s,cs,ce,young:L.find(i=>i.key==yk)||L[0]};
+}
+function fitChart(){const c=$('#cw');if(!c||S.big)return;const top=c.getBoundingClientRect().top+scrollY,h=innerHeight-top-24;c.style.height=Math.max(260,Math.min(h,S.tab=='risk'?380:600))+'px'}
+addEventListener('resize',()=>render());
+
+/* ---------- tab controls ---------- */
+function tabCtl(){
+  const el=$('#tc');
+  if(S.tab=='rol'){
+    el.innerHTML=`<label class="cl">Window&nbsp;<select id="rw_win">${[[1,'1 month'],[3,'3 months'],[6,'6 months'],[12,'1 year'],[36,'3 years'],[60,'5 years'],[84,'7 years'],[120,'10 years']].map(([v,l])=>`<option value="${v}"${v==S.win?' selected':''}>${l}</option>`).join('')}</select></label><label><input type="checkbox" id="rw_strict"${S.strict?' checked':''}>Strict windows</label><span class="cl">Lines for the primary fund:</span>${[['mean','Mean'],['med','Median'],['hi','Highest'],['lo','Lowest']].map(([k,l])=>`<label><input type="checkbox" data-st="${k}"${S.stat[k]?' checked':''}>${l}</label>`).join('')}`;
+    $('#rw_win').onchange=e=>{S.win=+e.target.value;render()};$('#rw_strict').onchange=e=>{S.strict=e.target.checked;render()};
+    el.querySelectorAll('[data-st]').forEach(i=>i.onchange=()=>{S.stat[i.dataset.st]=i.checked?1:0;render()});
+  }else if(S.tab=='risk'){
+    const bn=rbName();
+    el.innerHTML=`<label class="cl">Risk-free rate %&nbsp;<input id="rk_rf" type="number" step="0.1" value="${S.rf}" style="width:80px"></label><label class="cl">Returns&nbsp;<select id="rk_fq"><option value="d"${S.freq=='d'?' selected':''}>Daily</option><option value="m"${S.freq=='m'?' selected':''}>Monthly</option></select></label><label class="cl">Benchmark for ratios&nbsp;<select id="rk_bm"><option value=""${bn?'':' selected'}>None</option>${IDX.map(i=>i[0]).filter(n=>X[n]).map(n=>`<option${n==bn?' selected':''}>${n}</option>`).join('')}</select></label>`;
+    $('#rk_rf').oninput=e=>{S.rf=+e.target.value||0;render()};$('#rk_fq').onchange=e=>{S.freq=e.target.value;render()};$('#rk_bm').onchange=e=>{S.rb=e.target.value;tabCtl();render()};
+  }else el.innerHTML='';
+}
+
+/* ---------- rendering ---------- */
+let rt=0;
+function render(){clearTimeout(rt);rt=setTimeout(render0,30)}
+function chips(){
+  const pr=prim(),bn=rbName();
+  $('#chips').innerHTML=S.sel.map(i=>`<span class="chip${i.type=='i'?' ix':''}" style="border-color:${i.c}"><span class="cn" data-k="${esc(i.key)}" title="${esc(i.n)}${i.type=='f'?(i===pr?' (primary fund)':' - click to make primary'):''}">${i===pr?'★ ':''}${esc(sn(i.n).slice(0,40))}${i.type=='i'&&i.base==bn?' <em>(benchmark)</em>':''}</span><b data-r="${esc(i.key)}" title="Remove">×</b></span>`).join('')||'<span class="hint">Nothing selected yet.</span>';
+  document.querySelectorAll('#tiles .tile[data-n]').forEach(t=>t.classList.toggle('sel',S.sel.some(s=>s.key=='i:'+t.dataset.n)));
+  document.querySelectorAll('#ovl input[data-ov]').forEach(i=>{i.checked=S.sel.some(s=>s.key=='i:'+i.dataset.ov);const e=i.parentNode.querySelector('.bk');if(e)e.textContent=i.dataset.ov==bn?'  (benchmark)':''});
+}
+function render0(){
+  chips();const c=ctx(),has=!!c&&!c.empty;
+  $('#czhome').style.display=has?'':'none';$('#xg').style.display=has&&S.tab=='risk'?'grid':'none';
+  if(!has){if(ch){ch.destroy();ch=null}$('#iw').style.display='none';$('#tbl').innerHTML='';
+    $('#info').innerHTML=c&&c.empty?'<span>No NAV data in this date range. Widen the dates or press Since inception.</span>':'<span>Search for a fund above to begin. Pick several funds and benchmarks to compare; your choices carry across all three tabs.</span>';return}
+  const pr=funds()[0],notes=[];
+  $('#info').innerHTML=pr?`<b>${esc(pr.n)}</b><span>${esc(pr.meta.fund_house||'')} | ${esc(pr.meta.scheme_category||'')} | first NAV ${iso(pr.d[0].t)} (${yrs(pr.d[0].t,pr.d.at(-1).t).toFixed(1)} yrs) | latest NAV ${pr.d.at(-1).v} on ${iso(pr.d.at(-1).t)}</span>`:'<span>Indices only. Add a fund to compare.</span>';
+  if(document.activeElement!==$('#from'))$('#from').value=iso(c.t0);if(document.activeElement!==$('#to'))$('#to').value=iso(c.t1);
+  if(c.young&&c.L.length>1&&c.s>c.cs-864e5*3&&c.s>=c.t0)notes.push(`Common start ${iso(c.s)} (set by ${sn(c.young.n)}).`);
+  funds().forEach(f=>{const a=Math.round((Date.now()-f.d.at(-1).t)/864e5);if(a>10)notes.push(`${sn(f.n)}: last NAV is ${a} days old (closed or merged?).`)});
+  fitChart();
+  if(S.tab=='ret')viewRet(c,notes);else if(S.tab=='rol')viewRol(c,notes);else viewRisk(c,notes);
+  msg(notes.join(' '));fitChart();infoWin(c);
+}
+function viewRet(c,notes){
+  const{L}=c,F=L.filter(i=>i.type=='f'),pr=F[0]||L[0];
+  draw(L.map(i=>({n:i.n,d:reb(i.w),dash:i.type=='i'?1:0,c:i.c})),'',F.length==1?bkt(pr.w):null);
+  const pp=p2p(pr.w),lakh=r=>'₹'+Math.round(100000*(1+r)).toLocaleString('en-IN');
+  const per=T(['Name','Type','From','To','Total return','XIRR (CAGR)','Value of ₹1 lakh','Primary fund minus this'],L.map(i=>{const q=p2p(i.w);return[nmS(i),i.type=='f'?'Fund':'Index proxy',iso(i.w[0].t),iso(i.w.at(-1).t),clr(q.r),clr(q.c??q.r),lakh(q.r),i===pr?'–':clr(pp.r-q.r)]}));
+  const tr=T(['Name','1M','3M','6M','1Y','3Y CAGR','5Y CAGR','10Y CAGR'],L.map(i=>[nmS(i),...[1,3,6,12,36,60,120].map(k=>clr(ret(i.d,k)))]));
+  const cy=L.map(i=>({i,o:cyr(i.w)})),ys=[...new Set(cy.flatMap(x=>Object.keys(x.o)))].sort();
+  const yr=T(['Year',...L.map(nmS)],ys.map(y=>[y,...cy.map(x=>clr(x.o[y]))]));
+  const hi=T(['Name','Latest NAV','52-week high','52-week low','All-time high','Below all-time high','Current drawdown from period peak'],L.map(i=>{const d=i.d,l=d.at(-1),y1=d.filter(x=>x.t>=back(l.t,12)),ath=d.reduce((a,x)=>x.v>a.v?x:a,d[0]),pk=Math.max(...i.w.map(x=>x.v));return[nmS(i),l.v,Math.max(...y1.map(x=>x.v)),Math.min(...y1.map(x=>x.v)),`${ath.v} (${iso(ath.t)})`,clr(l.v/ath.v-1),clr(i.w.at(-1).v/pk-1)]}));
+  $('#tbl').innerHTML=sec('Period returns',per)+sec('Trailing returns (to the latest NAV; 1Y and longer annualised)',tr)+sec('Calendar-year returns',yr)+sec('Highs and lows',hi);
+  if(F.length==1)notes.push('Shaded bars: the fund\'s return per '+(yrs(pr.w[0].t,pr.w.at(-1).t)<1?'month':yrs(pr.w[0].t,pr.w.at(-1).t)<=3?'quarter':'calendar year')+', right axis.');
+}
+function viewRol(c,notes){
+  const{L,t0,t1}=c,rw=(d,k)=>roll(S.strict?cut(d,t0,t1):d,k).filter(p=>p.x>=t0&&p.x<=t1),pi=Math.max(0,L.findIndex(i=>i.type=='f')),lab=m=>m>=12?m/12+'-year':m+'-month';
+  let mm=S.win,R=L.map(i=>rw(i.d,mm));
+  if(!R[pi].length){const sp=S.strict?L[pi].w:L[pi].d,av=yrs(sp[0].t,sp.at(-1).t)*12,ops=[1,3,6,12,36,60,84,120].filter(v=>v<=av/2);mm=ops.length?Math.max(...ops):1;R=L.map(i=>rw(i.d,mm));notes.push(`The ${lab(S.win)} window is longer than the available history, so a ${lab(mm)} window is shown.`)}
+  if(!R[pi].length){$('#tbl').innerHTML='<p class="n">Not enough history for a rolling window in this period.</p>';if(ch){ch.destroy();ch=null}return}
+  const v=R[pi].map(p=>p.y),x0=R[pi][0].x,x1=R[pi].at(-1).x;
+  const SL=[['mean','Mean',mean(v),'#ffffff'],['med','Median',med(v),'#ff9ecb'],['hi','Highest',Math.max(...v),'#35d07f'],['lo','Lowest',Math.min(...v),'#ff5d5d']].filter(q=>S.stat[q[0]]).map(q=>({n:`${q[1]} ${n2(q[2])}%`,d:[{x:x0,y:q[2]},{x:x1,y:q[2]}],dash:1,lab:1,c:q[3]}));
+  draw([...L.map((i,k)=>({n:i.n,d:R[k],dash:i.type=='i'?1:0,c:i.c})).filter(s=>s.d.length),...SL],'%');
+  const f=a=>n2(a)+'%',pt=(y,th)=>(y.filter(z=>z>th).length/y.length*100).toFixed(0)+'%';
+  const st=T([`Rolling ${lab(mm)} return${mm>=12?' (annualised)':''}`,'Mean','Median','Highest','Lowest','Windows above 0%','Above 8%','Above 12%','Above 15%','Windows'],L.map((i,k)=>{if(!R[k].length)return null;const y=R[k].map(p=>p.y);return[nmS(i),f(mean(y)),f(med(y)),f(Math.max(...y)),f(Math.min(...y)),pt(y,0),pt(y,8),pt(y,12),pt(y,15),y.length]}).filter(Boolean));
+  let bt='';const B=rbs();
+  if(B){const bm=new Map(rw(B.d,mm).map(p=>[p.x,p.y])),rows=L.map((i,k)=>{if(i.type!='f')return null;const m=R[k].filter(p=>bm.has(p.x));if(!m.length)return null;return[nmS(i),(m.filter(p=>p.y>bm.get(p.x)).length/m.length*100).toFixed(1)+'%',n2(mean(m.map(p=>p.y-bm.get(p.x))))+'%',m.length]}).filter(Boolean);
+    if(rows.length)bt=sec(`Fund vs ${esc(B.n)} (the benchmark for ratios)`,T(['Fund','Windows beating the benchmark','Average excess return','Windows compared'],rows))}
+  $('#tbl').innerHTML=sec('Rolling return statistics',st)+bt;
+  notes.push(`${v.length.toLocaleString()} windows for ${sn(L[pi].n)} ending ${iso(x0)} to ${iso(x1)}; earliest window starts ${iso(back(x0,mm))}. ${S.strict?'Strict: windows start and end inside the period.':'Windows end inside the period and may start before it.'}`);
+}
+
+/* ---------- risk ratios ---------- */
+const mpts=d=>{const o=[];let k=null;d.forEach(x=>{const m=new Date(x.t),key=m.getUTCFullYear()*12+m.getUTCMonth();if(key!==k){o.push(x);k=key}else o[o.length-1]=x});return o};
+function ratios(it,B,rfa,freq,s,t1){
+  const bw=B?cut(B.d,s,t1):[],o0=B?align(it.w,bw):[],hr=o0.length>30;
+  const base=hr?o0:it.w.map(x=>[x.t,x.v,x.v]);
+  const o=freq=='m'?mpts(base.map(r=>({t:r[0],v:r[1],b:r[2]}))).map(x=>[x.t,x.v,x.b]):base;
+  if(o.length<12)return null;
+  const r=risk(o,rfa),k=(o.length-1)/yrs(o[0][0],o.at(-1)[0]),R=[];for(let i=1;i<o.length;i++)R.push(o[i][1]/o[i-1][1]-1);
+  const th=(1+rfa)**(1/k)-1,srt=[...R].sort((a,b)=>a-b),p5=srt[Math.floor(srt.length*.05)],tail=R.filter(x=>x<=p5),m=mean(R),sdv=sd(R);
+  const gain=R.reduce((a,x)=>a+Math.max(x-th,0),0),loss=R.reduce((a,x)=>a+Math.max(th-x,0),0),pt=p2p(it.w),cagr=pt.c??pt.r,mdd=Math.min(...dd(it.w).map(x=>x.y))/100;
+  let pk=-1,t0=0,mx=0;it.w.forEach(x=>{if(x.v>=pk){pk=x.v;t0=x.t}else mx=Math.max(mx,x.t-t0)});
+  const M=bkt(it.w,'m'),mb=new Map((B?bkt(bw,'m'):[]).map(x=>[x.k,x.r])),cm=M.filter(x=>mb.has(x.k));
+  return{sd:r.sd,dsd:Math.sqrt(mean(R.map(x=>Math.min(x-th,0)**2)))*Math.sqrt(k),sharpe:r.sharpe,sortino:r.sortino,calmar:mdd?cagr/Math.abs(mdd):null,mdd,ddays:mx/864e5,cagr,
+    beta:hr?r.beta:null,alpha:hr?r.alpha:null,r2:hr?r.r2:null,te:hr?r.te:null,ir:hr?r.ir:null,up:hr?r.up:null,dn:hr?r.dn:null,treynor:hr&&r.beta>0?(cagr-rfa)/r.beta:null,
+    var95:-p5,cvar95:tail.length?-mean(tail):null,skew:mean(R.map(x=>((x-m)/sdv)**3)),kurt:mean(R.map(x=>((x-m)/sdv)**4))-3,omega:loss?gain/loss:null,
+    pos:M.length?M.filter(x=>x.r>0).length/M.length:null,best:M.length?Math.max(...M.map(x=>x.r)):null,worst:M.length?Math.min(...M.map(x=>x.r)):null,bat:cm.length?cm.filter(x=>x.r>mb.get(x.k)).length/cm.length:null,ret:R,hr,n:o.length};
+}
+function prep(id){const c=$('#'+id);if(!c)return null;const p=c.parentNode,W=p.clientWidth-(p.classList.contains('au')||p.classList.contains('cv')?0:16),H=p.clientHeight-(p.classList.contains('au')||p.classList.contains('cv')?0:16);if(W<60||H<40)return null;const r=devicePixelRatio||1;c.width=W*r;c.height=H*r;c.style.width=W+'px';c.style.height=H+'px';const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,W,H);x.font='11px ui-monospace,Consolas,monospace';return{x,W,H}}
+function barsH(id,rows,legend,fmt){
+  const g=prep(id);if(!g||!rows.length)return;const{x,W,H}=g;fmt=fmt||(v=>n2(v));
+  const nb=rows[0].v.length,lab=Math.min(130,W*.38),vals=rows.flatMap(r=>r.v).filter(v=>v!=null&&isFinite(v)),vmin=Math.min(0,...vals),vmax=Math.max(0,...vals),span=(vmax-vmin)||1,pw=W-lab-52,x0=lab+(-vmin/span)*pw,sc=pw/span,top=legend?16:4,rh=(H-top)/rows.length,bh=Math.max(4,Math.min(16,(rh-6)/nb));
+  x.textBaseline='middle';if(legend){x.fillStyle='#7a8590';x.textAlign='left';x.fillText(legend.map((l,k)=>(k?'light: ':'solid: ')+l).join('   '),2,8)}
+  x.strokeStyle='#2c343d';x.beginPath();x.moveTo(x0,top);x.lineTo(x0,H);x.stroke();
+  rows.forEach((r,i)=>{const y0=top+i*rh+(rh-bh*nb)/2;x.fillStyle='#d8dde2';x.textAlign='left';const t=r.n.length>22?r.n.slice(0,21)+'…':r.n;x.fillText(t,2,top+i*rh+rh/2);
+    r.v.forEach((v,k)=>{if(v==null||!isFinite(v))return;x.globalAlpha=k?.5:1;x.fillStyle=r.c;const w=v*sc;x.fillRect(w>=0?x0:x0+w,y0+k*bh,Math.abs(w)||1,bh-1);x.globalAlpha=1;x.fillStyle='#9aa4ad';x.textAlign='left';x.fillText(fmt(v),w>=0?x0+w+4:x0+4,y0+k*bh+bh/2)})});
+}
+function scatter(id,pts){
+  const g=prep(id);if(!g||!pts.length)return;const{x,W,H}=g,L=44,R=14,T=10,B=26;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),px0=Math.min(0,...xs)*1,px1=Math.max(...xs)*1.15||1,py0=Math.min(0,...ys)*1.15,py1=Math.max(...ys)*1.15||1;
+  const mx=v=>L+(v-px0)/((px1-px0)||1)*(W-L-R),my=v=>T+(1-(v-py0)/((py1-py0)||1))*(H-T-B);
+  x.strokeStyle='#1a2027';x.fillStyle='#7a8590';x.textBaseline='middle';x.textAlign='right';
+  for(let i=0;i<=4;i++){const v=py0+(py1-py0)*i/4;x.beginPath();x.moveTo(L,my(v));x.lineTo(W-R,my(v));x.stroke();x.fillText(v.toFixed(0)+'%',L-5,my(v))}
+  x.textAlign='center';x.textBaseline='top';for(let i=0;i<=4;i++){const v=px0+(px1-px0)*i/4;x.fillText(v.toFixed(0)+'%',mx(v),H-B+6)}
+  x.textAlign='left';x.textBaseline='bottom';x.fillText('CAGR (up) vs std deviation (right)',L+4,T+10);
+  pts.forEach(p=>{x.fillStyle=p.c;x.beginPath();if(p.idx){x.rect(mx(p.x)-5,my(p.y)-5,10,10)}else x.arc(mx(p.x),my(p.y),6,0,7);x.fill();x.fillStyle='#d8dde2';x.textBaseline='middle';const fl=mx(p.x)>W*.6;x.textAlign=fl?'right':'left';x.fillText(sn(p.n).slice(0,20),mx(p.x)+(fl?-9:9),my(p.y))});
+}
+function hist(id,R,c){
+  const g=prep(id);if(!g||!R.length)return;const{x,W,H}=g,L=30,B=24,T=8,n=24,lo=Math.min(...R),hi=Math.max(...R),w=(hi-lo)/n||1,bins=Array(n).fill(0);R.forEach(r=>bins[Math.min(n-1,Math.floor((r-lo)/w))]++);
+  const mxc=Math.max(...bins),bw=(W-L-8)/n;x.fillStyle=c;bins.forEach((b,i)=>{const h=b/mxc*(H-T-B);x.globalAlpha=.8;x.fillRect(L+i*bw+1,H-B-h,bw-2,h);x.globalAlpha=1});
+  x.fillStyle='#7a8590';x.textBaseline='top';x.textAlign='center';[lo,0,hi].forEach(v=>{if(v>=lo&&v<=hi){x.fillText((v*100).toFixed(1)+'%',L+(v-lo)/(hi-lo||1)*(W-L-8),H-B+6)}});
+  const m=mean(R),mxp=L+(m-lo)/(hi-lo||1)*(W-L-8);x.strokeStyle='#ffb000';x.beginPath();x.moveTo(mxp,T);x.lineTo(mxp,H-B);x.stroke();x.textAlign='left';x.fillStyle='#ffb000';x.fillText('mean '+(m*100).toFixed(2)+'%',mxp+4,T);
+}
+function viewRisk(c,notes){
+  const{L,s,t1}=c,rfa=S.rf/100,B=rbs(),RT=L.map(i=>ratios(i,B,rfa,S.freq,s,t1));
+  draw(L.map(i=>({n:i.n+' drawdown',d:dd(i.w),dash:i.type=='i'?1:0,c:i.c,fill:i.key==(L.find(q=>q.type=='f')||{}).key})),'%');
+  const ok=L.map((i,k)=>RT[k]?{i,r:RT[k]}:null).filter(Boolean);
+  scatter('sc',ok.map(o=>({n:o.i.n,x:o.r.sd*100,y:o.r.cagr*100,c:o.i.c,idx:o.i.type=='i'})));
+  barsH('bs',ok.map(o=>({n:sn(o.i.n),c:o.i.c,v:[o.r.sharpe,o.r.sortino]})),['Sharpe','Sortino']);
+  const pf=ok.find(o=>o.i.type=='f')||ok[0];if(pf){$('#g3t').textContent=`Distribution of ${S.freq=='m'?'monthly':'daily'} returns: ${sn(pf.i.n).slice(0,40)}`;hist('hs',pf.r.ret,pf.i.c)}
+  const tab=(spec)=>T(['Metric (best in bold)',...L.map(nmS)],spec.map(([l,g,fm,b])=>{const xs=RT.map(r=>r?g(r):null),okx=xs.filter(v=>v!=null&&isFinite(v)),best=b&&okx.length>1?(b>0?Math.max(...okx):Math.min(...okx)):null;return[l,...xs.map(v=>v==null||!isFinite(v)?'–':v===best?`<b style="color:var(--a)">${fm(v)}</b>`:fm(v))]}));
+  const dy=v=>Math.round(v)+' days';
+  const t1_=tab([['CAGR over the period',r=>r.cagr,pc,1],['Std deviation (annualised)',r=>r.sd,pc,-1],['Downside deviation (annualised)',r=>r.dsd,pc,-1],['Maximum drawdown',r=>r.mdd,pc,1],['Longest time below a previous peak',r=>r.ddays,dy,-1],['Calmar ratio (CAGR / max drawdown)',r=>r.calmar,n2,1]]);
+  const t2_=tab([['Sharpe ratio',r=>r.sharpe,n2,1],['Sortino ratio',r=>r.sortino,n2,1],['Treynor ratio',r=>r.treynor,pc,1],['Omega ratio (vs risk-free)',r=>r.omega,n2,1],['Value at risk 95% (one period)',r=>r.var95,pc,-1],['Expected shortfall 95% (one period)',r=>r.cvar95,pc,-1],['Skewness',r=>r.skew,n2,1],['Excess kurtosis (fat tails)',r=>r.kurt,n2,-1]]);
+  const t3_=tab([['Beta',r=>r.beta,n2,0],['Alpha (Jensen, annualised)',r=>r.alpha,pc,1],['R-squared',r=>r.r2,n2,0],['Tracking error',r=>r.te,pc,-1],['Information ratio',r=>r.ir,n2,1],['Upside capture %',r=>r.up,n2,1],['Downside capture %',r=>r.dn,n2,-1],['Months beating the benchmark',r=>r.bat,pc,1]]);
+  const t4_=tab([['Positive months',r=>r.pos,pc,1],['Best month',r=>r.best,pc,1],['Worst month',r=>r.worst,pc,1],['Observations used',r=>r.n,v=>v,0]]);
+  $('#tbl').innerHTML=sec('Return and risk',t1_)+sec('Risk-adjusted return and tail risk',t2_)+sec(B?`Versus ${esc(B.n)} (the benchmark for ratios)`:'Versus a benchmark (none selected)',t3_)+sec('Consistency',t4_)
+   +`<p class="n">Method: ${S.freq=='m'?'monthly (month-end)':'daily'} returns over the common period, risk-free rate ${S.rf}%, ratios annualised by the observed number of returns per year. Alpha is Jensen's alpha, capture ratios are arithmetic, VaR and expected shortfall are historical (5% worst returns).</p>`;
+  if(RT.some(r=>!r))notes.push('Some lines have too little data for ratios in this period.');
+}
+
+/* ---------- side window ---------- */
+function infoWin(c){
+  const w=$('#iw'),F=c.L.filter(i=>i.type=='f'),B=rbs(),rfa=S.rf/100;w.style.display='';
+  if(!F.length){w.innerHTML='<summary>FUND INFO</summary><div class="ib"><p class="hint">Add a fund to see its details.</p></div>';return}
+  const D=F.map(i=>{const d=i.d,l=d.at(-1),p=d.at(-2)||l,y1=d.filter(x=>x.t>=back(l.t,12)),ath=d.reduce((a,x)=>x.v>a.v?x:a,d[0]),M=bkt(d,'m'),mb=new Map((B?bkt(B.d,'m'):[]).map(x=>[x.k,x.r])),cm=M.filter(x=>mb.has(x.k)),r=ratios(i,B,rfa,S.freq,c.s,c.t1),au=AUMD[i.code];
+    return{i,l,p,y1,ath,M,cm,mb,r,age:Math.round((Date.now()-l.t)/864e5),au:au&&au.q&&au.q.length?au:null}});
+  const cmp=D.length>1?`<h4 style="color:var(--a)">Comparison (columns follow the fund numbers below)</h4>`+T(['',...D.map((o,k)=>'#'+(k+1))],[
+    ['Latest NAV',...D.map(o=>o.l.v)],['1-day',...D.map(o=>clr(o.l.v/o.p.v-1))],['1Y',...D.map(o=>clr(ret(o.i.d,12)))],['3Y CAGR',...D.map(o=>clr(ret(o.i.d,36)))],['5Y CAGR',...D.map(o=>clr(ret(o.i.d,60)))],
+    ['Std deviation',...D.map(o=>o.r?pc(o.r.sd):'–')],['Sharpe',...D.map(o=>o.r?n2(o.r.sharpe):'–')],['Max drawdown',...D.map(o=>o.r?pc(o.r.mdd):'–')],['Positive months',...D.map(o=>o.r?pc(o.r.pos):'–')],
+    ['Latest avg AUM (₹ cr)',...D.map(o=>o.au?Math.round(o.au.q.at(-1)[1]).toLocaleString('en-IN'):'–')]]):'';
+  w.innerHTML='<summary>FUND INFO</summary><div class="ib">'+cmp+D.map((o,k)=>{const i=o.i,m=i.meta;
+    return`<div class="fb"><h4 style="color:${i.c}">${k+1}. ${esc(sn(i.n))}</h4><table>${kv('Latest NAV',o.l.v+' ('+iso(o.l.t)+')'+(o.age>10?' <span style="color:var(--a)">stale</span>':''))}${kv('1-day change',clr(o.l.v/o.p.v-1))}${kv('Fund house',esc(m.fund_house||'–'))}${kv('Category',esc(m.scheme_category||'–'))}${kv('ISIN',esc(m.isin_growth||m.isin_div_reinvestment||'–'))}${kv('Data source',esc(m.source||'MFapi.in (AMFI NAV)'))}${kv('First NAV',iso(i.d[0].t)+' ('+yrs(i.d[0].t,o.l.t).toFixed(1)+' yrs)')}${kv('52-week high / low',Math.max(...o.y1.map(x=>x.v))+' / '+Math.min(...o.y1.map(x=>x.v)))}${kv('All-time high',o.ath.v+' ('+iso(o.ath.t)+')')}${kv('Below all-time high',clr(o.l.v/o.ath.v-1))}</table>
+    <h4>Returns${B?' vs '+esc(B.base):''}</h4><table><tr><th></th><th>Fund</th>${B?'<th>Bench</th><th>Diff</th>':''}</tr>${[1,3,6,12,36,60,120].map(q=>{const a=ret(i.d,q),b=B?ret(B.d,q):null;return`<tr><td>${q<12?q+'M':q/12+'Y'}</td><td>${clr(a)}</td>${B?`<td>${clr(b)}</td><td>${a!=null&&b!=null?clr(a-b):'–'}</td>`:''}</tr>`}).join('')}</table>
+    <h4>Risk (selected period)</h4>${o.r?`<table>${kv('Std deviation',pc(o.r.sd))}${kv('Sharpe / Sortino',n2(o.r.sharpe)+' / '+n2(o.r.sortino))}${kv('Max drawdown',pc(o.r.mdd))}${kv('Beta / Alpha',o.r.beta==null?'–':n2(o.r.beta)+' / '+pc(o.r.alpha))}${kv('Positive months',pc(o.r.pos))}${kv('Months beating benchmark',o.cm.length?pc(o.cm.filter(x=>x.r>o.mb.get(x.k)).length/o.cm.length):'–')}${kv('Best / worst month',clr(o.r.best)+' / '+clr(o.r.worst))}</table>`:'<p class="hint">Too little data for ratios.</p>'}
+    <h4>Average AUM, last 5 years (₹ crore)</h4>${o.au?`<div class="au" id="au${k}"><canvas id="auc${k}"></canvas></div>`:'<p class="hint">AUM data is not loaded yet. It arrives with the GitHub data feed.</p>'}</div>`}).join('')+'</div>';
+  D.forEach((o,k)=>{if(o.au)barsH('auc'+k,aumYears(o.au).map(a=>({n:a.n,c:o.i.c,v:[a.v]})),null,v=>Math.round(v).toLocaleString('en-IN'))});
+}
+
+/* ---------- Excel: everything on this page ---------- */
+async function exportXl(){
+  const c=ctx();if(!c||c.empty)return msg('Select a fund first.');
+  if(typeof ExcelJS=='undefined'){msg('Loading the Excel library…');try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>no(new Error('could not load ExcelJS from cdnjs'));document.head.append(s)})}catch(e){return msg('Excel export failed: '+e.message)}}
+  try{
+    const wb=new ExcelJS.Workbook(),used=new Set(),P='0.00%',D='dd-mmm-yyyy',TAB={ret:'Returns',rol:'Rolling returns',risk:'Risk ratios'}[S.tab];let tn=0;
+    const nm=s=>{const b=(s||'Table').replace(/[\\\/*?:\[\]]/g,' ').trim().slice(0,27)||'Table';let n=b,i=2;while(used.has(n.toLowerCase()))n=b.slice(0,24)+' '+i++;used.add(n.toLowerCase());return n};
+    const addT=(sheet,head,rows,fm)=>{const ws=wb.addWorksheet(nm(sheet)),hs=[];head.forEach(x=>{const b=String(x||'Column').replace(/\s+/g,' ').slice(0,60);let n=b,i=2;while(hs.includes(n))n=b+' '+i++;hs.push(n)});
+      ws.addTable({name:'T'+(++tn),ref:'A1',headerRow:true,totalsRow:false,style:{theme:'TableStyleMedium2',showRowStripes:true},columns:hs.map(n=>({name:n,filterButton:true})),rows});
+      hs.forEach((n,i)=>{ws.getColumn(i+1).width=Math.min(Math.max(i?14:22,n.length+2),i?28:60)});
+      if(fm)rows.forEach((r,ri)=>r.forEach((_,ci)=>{const f=fm[ri]?fm[ri][ci]:null;if(f)ws.getCell(ri+2,ci+1).numFmt=f}));ws.views=[{state:'frozen',ySplit:1}];return ws};
+    if(LAST&&$('#czhome').style.display!='none'){
+      const sets=LAST.sets.filter(s=>!(s.lab)),mp=sets.map(s=>new Map(s.d.map(q=>[q.x,q.y]))),xs=[...new Set(sets.flatMap(s=>s.d.map(q=>q.x)))].filter(x=>!Z||(x>=Z.a&&x<=Z.b)).sort((a,b)=>a-b),pct=LAST.unit=='%';
+      addT('Chart data',['Date',...sets.map(s=>sn(s.n))],xs.map(x=>[new Date(x),...mp.map(q=>q.has(x)?(pct?q.get(x)/100:q.get(x)):null)]),xs.map(()=>[D,...sets.map(()=>pct?P:'0.00')]));
+    }
+    const num=x=>{x=x.replace(/\s*\n\s*/g,' | ').trim();if(x===''||x==='–'||x==='-')return[null,null];let m=x.match(/^(-?\d+(?:\.\d+)?)%$/);if(m)return[+m[1]/100,P];if(/^-?\d+(?:\.\d+)?$/.test(x))return[+x,/^\d{4}$/.test(x)?'0':'0.00'];return[x,null]};
+    const grab=(sel,pre)=>document.querySelectorAll(sel).forEach((t,i)=>{const R=[...t.rows].map(r=>[...r.cells].map(q=>num(q.innerText)));if(R.length<2)return;
+      let e=t.previousElementSibling;while(e&&!/^H[34]$/.test(e.tagName))e=e.previousElementSibling;const fb=t.closest('.fb'),k=fb?[...document.querySelectorAll('#iw .fb')].indexOf(fb)+1:0;
+      const h0=e?e.textContent.replace(/\s*\(.*$/,''):'Table '+(i+1),h=/^\d+\.\s/.test(h0)?'Snapshot':h0;addT((pre?pre+(k?k+' ':''):'')+h,R[0].map(q=>q[0]),R.slice(1).map(r=>r.map(q=>q[0])),R.slice(1).map(r=>r.map(q=>q[1])))});
+    grab('#tbl table','');grab('#iw table','Info ');
+    const au=[];funds().forEach(f=>{const a=AUMD[f.code];if(a&&a.q)a.q.forEach(q=>au.push([f.n,q[0],q[1]]))});if(au.length)addT('AUM quarterly',['Fund','Quarter','Average AUM (Rs crore)'],au);
+    addT('Settings',['Item','Value'],[['Screen',TAB],['Funds',funds().map(f=>f.n).join('; ')||'none'],['Indices on the chart',S.sel.filter(i=>i.type=='i').map(i=>i.n).join('; ')||'none'],['Period',iso(c.t0)+' to '+iso(c.t1)],['Common start',iso(c.s)],['Benchmark for ratios (proxy)',rbName()||'none'],['Risk-free rate',S.rf+'%'],['Return frequency for ratios',S.freq=='m'?'Monthly':'Daily'],['Rolling window (months)',S.win],['Strict rolling windows',S.strict?'yes':'no'],['Chart range',Z?iso(Z.a)+' to '+iso(Z.b)+' (zoomed)':'full period'],['Downloaded',new Date().toLocaleString()],['Note','Indices and benchmarks are index-fund/ETF NAV proxies, not index levels. Not investment advice.']]);
+    const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.download=(TAB+'_'+(funds()[0]?funds()[0].n:'indices')).replace(/[^\w]+/g,'_').slice(0,60)+'_'+iso(Date.now())+'.xlsx';a.click();msg('Excel file downloaded: '+TAB+' page.');
+  }catch(e){console.error(e);msg('Excel export failed: '+e.message)}
+}
+
+/* ---------- self-test ---------- */
+async function selftest(){
+  const rows=[],t=async(n,fn)=>{const s=performance.now();try{rows.push([n,'OK',(await fn())+' ('+Math.round(performance.now()-s)+' ms)'])}catch(e){rows.push([n,'FAIL',e.message])}};
+  msg('Running self-test…');
+  if(DATA_BASE){await t('GitHub store index',async()=>{const ix=await ownIndex();if(!ix)throw new Error(STORE.err||'not reachable');return`${ix.map.size} schemes, updated ${ix.meta.updated}, NAV to ${ix.meta.nav_to}`});
+    await t('GitHub store NAV 120503',async()=>{const o=await own(120503);if(!o)throw new Error('scheme not in the store');return`${o.meta.scheme_name}: ${o.d.length} points`})}
+  else rows.push(['GitHub store','NOT SET','Use Tools > Set data source to point the app at your GitHub data feed.']);
+  await t('Scheme list',async()=>(await schemes()).length+' schemes');
+  for(const c of['100822','120503','122639'])await t('NAV '+c,async()=>{const x=await nav(c);return`${x.meta.scheme_name}: ${x.d.length} points, ${iso(x.d[0].t)} to ${iso(x.d.at(-1).t)}`});
+  for(const[n,q,m]of IDX)await t('Proxy '+n,async()=>{const x=X[n];if(!x)throw new Error(`no scheme matched "${q}"`);return`${x.scheme} | ${x.d.length} points, last NAV ${iso(x.d.at(-1).t)}${x.brk&&x.brk.length?' | split-adjusted on '+x.brk.join(', '):''}`});
+  $('#czhome').style.display='none';$('#xg').style.display='none';$('#tbl').innerHTML=`<h3 class="sec">Self-test</h3>`+T(['Test','Status','Detail'],rows)+'<p class="n">Add or remove a line to return to the charts.</p>';msg('');
+}
+
+/* ---------- wiring ---------- */
+$('#q').oninput=e=>{showRes(e.target.value)};
+$('#q').onfocus=e=>{if(e.target.value.trim().length>=2)showRes(e.target.value)};
+$('#q').onkeydown=e=>{const n=document.querySelectorAll('#res .r').length;
+  if(e.key=='ArrowDown'){e.preventDefault();hl=Math.min(n-1,hl+1);hiRow()}else if(e.key=='ArrowUp'){e.preventDefault();hl=Math.max(0,hl-1);hiRow()}
+  else if(e.key=='Enter'){e.preventDefault();pick(hl>=0?hl:0)}else if(e.key=='Escape'){$('#res').style.display='none'}};
+$('#res').onmousedown=e=>{const r=e.target.closest('.r');if(r){e.preventDefault();pick(+r.dataset.i)}};
+document.addEventListener('click',e=>{if(!e.target.closest('.s'))$('#res').style.display='none';if(!e.target.closest('#ovd'))$('#ovd').open=false;if(!e.target.closest('#tools'))$('#tools').open=false});
+$('#ovl').onchange=e=>{const n=e.target.dataset.ov;if(n)toggleIdx(n)};
+$('#tiles').onclick=e=>{const b=e.target.closest('.tile');if(b&&b.dataset.n)toggleIdx(b.dataset.n)};
+$('#chips').onclick=e=>{const r=e.target.dataset.r,k=e.target.dataset.k;
+  if(r){S.sel=S.sel.filter(s=>s.key!=r);Z=null;render()}
+  else if(k){const i=S.sel.find(s=>s.key==k);if(i&&i.type=='f'&&i!==prim()){S.sel=S.sel.filter(s=>s!==i);S.sel.unshift(i);Z=null;render()}}};
+$('#msg').onclick=e=>{const a=e.target.closest('a[data-rt]');if(a){e.preventDefault();addFund(a.dataset.rt)}};
+$('#from').oninput=e=>{S.from=e.target.value?Date.parse(e.target.value):null;Z=null;render()};
+$('#to').oninput=e=>{S.to=e.target.value?Date.parse(e.target.value):null;Z=null;render()};
+$('#pre').onclick=e=>{const p=e.target.dataset.p;if(p==null)return;if(p=='0'){S.from=S.to=null}else{const c=ctx();if(!c)return;S.from=back(c.ce,12*+p);S.to=null}Z=null;render()};
+document.querySelectorAll('#tabs .t').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs .t').forEach(x=>x.classList.remove('on'));b.classList.add('on');S.tab=b.dataset.t;Z=null;tabCtl();render()});
+$('#xl').onclick=exportXl;
+$('#ds').onclick=e=>{e.preventDefault();$('#tools').open=false;const v=prompt('Your GitHub data URL, e.g. https://YOURNAME.github.io/mf-data/\nLeave empty to use MFapi.in only.',DATA_BASE);if(v===null)return;try{localStorage.setItem('mf_data_base',v.trim())}catch(err){msg('Could not save the setting in this browser.');return}location.reload()};
+$('#st').onclick=e=>{e.preventDefault();$('#tools').open=false;selftest()};
+$('#tg').onclick=()=>{document.body.classList.toggle('nt');$('#tg').textContent=document.body.classList.contains('nt')?'Show tiles':'Hide tiles';render()};
+$('#zuse').onclick=()=>{const C=ch&&ch.cur();if(!C)return;S.from=C[0];S.to=C[1];Z=null;render()};
+if(innerHeight<800){document.body.classList.add('nt');$('#tg').textContent='Show tiles'}
+siReady().then(()=>{if(document.activeElement==$('#q'))showRes($('#q').value)}).catch(()=>{});
+tabCtl();render();
+dstat();
+loadQuotes();setInterval(loadQuotes,5*60*1000);
+
+</script>
+</body></html>
